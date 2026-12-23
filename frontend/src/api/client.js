@@ -89,7 +89,7 @@ export async function api(path, options) {
 }
 
 /** Uploads one file and reports progress from 0 to 1. fetch cannot report upload progress. */
-export async function upload(path, file, onProgress) {
+export async function upload(path, file, onProgress, fields = {}) {
   // Refresh first when needed: repeating a large upload after a 401 would be wasteful.
   if (Date.now() > expiresAt - 60_000) await refreshSession()
   return new Promise((resolve, reject) => {
@@ -103,6 +103,7 @@ export async function upload(path, file, onProgress) {
     request.onerror = () => reject(new ApiError(0))
     const form = new FormData()
     form.append('file', file)
+    for (const [name, value] of Object.entries(fields)) form.append(name, value)
     request.send(form)
   })
 }

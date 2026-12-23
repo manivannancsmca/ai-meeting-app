@@ -39,7 +39,7 @@ public class TranscriptionHandler implements JobHandler {
     @Override
     public Runnable process(Job job, JobProgress progress) throws IOException {
         MeetingFile file = files.findById(job.fileId()).orElseThrow();
-        Transcription result = speech.transcribe(storage.read(file.getStorageKey()), progress);
+        Transcription result = speech.transcribe(storage.read(file.getStorageKey()), file.getLanguage(), progress);
         List<ParsedSegment> segments = result.segments().stream().filter(s -> !s.text().isBlank()).toList();
         if (segments.isEmpty()) {
             throw new JobFailedException("No speech was found in this recording.");

@@ -17,12 +17,13 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import StreamingResponse
 from faster_whisper import WhisperModel
+from faster_whisper.tokenizer import _LANGUAGE_CODES as LANGUAGES
 
 from audio import SAMPLE_RATE, UnreadableRecording, decode, split
 from speakers import SpeakerModel, Speakers, by_speaker
 
-MODEL = os.getenv("WHISPER_MODEL") or "small"
-LANGUAGE = os.getenv("WHISPER_LANGUAGE") or None  # None: detect
+MODEL = os.getenv("WHISPER_MODEL") or "large-v3-turbo"
+LANGUAGE = os.getenv("WHISPER_LANGUAGE") or None  # for recordings without a chosen language. None: detect
 DEVICE = os.getenv("WHISPER_DEVICE") or "cpu"
 THREADS = int(os.getenv("WHISPER_THREADS") or 6)
 SEPARATE_SPEAKERS = (os.getenv("SPEAKER_SEPARATION") or "true").lower() == "true"
@@ -60,8 +61,10 @@ def health():
 
 
 @app.post("/transcribe")
-async def transcribe(request: Request):
+async def transcribe(request: Request, language: str | None = None):
     """The request body is the recording itself. Answers 422 when the file cannot be transcribed."""
+    if language and language not in LANGUAGES:
+        raise HTTPException(422, "The speech model does not know this language.")
     with tempfile.NamedTemporaryFile() as file:
         size = 0
         async for chunk in request.stream():
@@ -77,7 +80,8 @@ async def transcribe(request: Request):
             raise HTTPException(422, str(error)) from error
         prepare_ms = round((time.monotonic() - start) * 1000)
     return ClosingResponse(
-        lines(app.state.model, audio, prepare_ms, app.state.speaker_model), media_type="application/x-ndjson"
+        lines(app.state.model, audio, prepare_ms, app.state.speaker_model, language or LANGUAGE),
+        media_type="application/x-ndjson",
     )
 
 
@@ -98,12 +102,11 @@ class ClosingResponse(StreamingResponse):
             self.generator.close()
 
 
-def lines(model, audio, prepare_ms=0, speaker_model=None):
+def lines(model, audio, prepare_ms=0, speaker_model=None, language=None):
     while not one_at_a_time.acquire(timeout=10):
         yield line(type="waiting")
     try:
         yield line(type="info", model=MODEL, durationMs=len(audio) * 1000 // SAMPLE_RATE, prepareMs=prepare_ms)
-        language = LANGUAGE
         speakers = Speakers(speaker_model) if speaker_model else None
         for offset, part in split(audio):
             turns = find_turns(speakers, part)

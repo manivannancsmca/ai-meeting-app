@@ -23,12 +23,13 @@ export const changeAccess = (id, participantId, access) =>
 export const removeParticipant = (id, participantId) => api(`/meetings/${id}/participants/${participantId}`, remove)
 
 export const listFiles = (id) => api(`/meetings/${id}/files`)
-export const uploadFile = (id, file, onProgress) => upload(`/meetings/${id}/files`, file, onProgress)
+export const uploadFile = (id, file, language, onProgress) => upload(`/meetings/${id}/files`, file, onProgress, { language })
 export const deleteFile = (fileId) => api(`/files/${fileId}`, remove)
 export const createFileLink = (fileId) => api(`/files/${fileId}/link`, post())
 export const retryJob = (jobId) => api(`/jobs/${jobId}/retry`, post())
 
-export const transcribeFile = (fileId) => api(`/files/${fileId}/transcription`, post())
+export const transcribeFile = (fileId, language) =>
+  api(`/files/${fileId}/transcription?${new URLSearchParams({ language })}`, post())
 
 export const getTranscript = (id) => api(`/meetings/${id}/transcript`)
 export const editTranscript = (id, body) => api(`/meetings/${id}/transcript`, patch(body))

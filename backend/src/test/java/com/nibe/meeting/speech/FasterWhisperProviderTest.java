@@ -58,6 +58,7 @@ class FasterWhisperProviderTest {
     void sendsTheRecordingAndReadsTheText() throws IOException {
         List<String> received = new ArrayList<>();
         server.createContext("/transcribe", exchange -> {
+            received.add(String.valueOf(exchange.getRequestURI().getQuery()));
             received.add(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
             exchange.sendResponseHeaders(200, 0);
             try (OutputStream body = exchange.getResponseBody()) {
@@ -65,8 +66,8 @@ class FasterWhisperProviderTest {
             }
         });
         List<Integer> progress = new ArrayList<>();
-        Transcription result = provider.transcribe(RECORDING, progress::add);
-        assertThat(received).containsExactly("sound");
+        Transcription result = provider.transcribe(RECORDING, "hi", progress::add);
+        assertThat(received).containsExactly("language=hi", "sound");
         assertThat(result).isEqualTo(new Transcription("small", "de",
                 List.of(new ParsedSegment(null, 0L, 2000L, "Grüße", 0.5f),
                         new ParsedSegment("Speaker 2", 0L, 2000L, "Grüße", 0.5f))));
@@ -78,20 +79,20 @@ class FasterWhisperProviderTest {
     @Test
     void badRecordingIsAPermanentFailure() {
         answer(422, "{\"detail\":\"This recording contains no sound.\"}");
-        assertThatThrownBy(() -> provider.transcribe(RECORDING, p -> { }))
+        assertThatThrownBy(() -> provider.transcribe(RECORDING, null, p -> { }))
                 .isInstanceOf(JobFailedException.class).hasMessage("This recording contains no sound.");
     }
 
     @Test
     void incompleteAnswerIsNeverAccepted() {
         answer(200, INFO + SEGMENT);
-        assertThatThrownBy(() -> provider.transcribe(RECORDING, p -> { })).isInstanceOf(IOException.class);
+        assertThatThrownBy(() -> provider.transcribe(RECORDING, null, p -> { })).isInstanceOf(IOException.class);
     }
 
     @Test
     void unreachableServicePostponesTheJob() {
         server.stop(0);
-        assertThatThrownBy(() -> provider.transcribe(RECORDING, p -> { })).isInstanceOf(JobPostponedException.class);
+        assertThatThrownBy(() -> provider.transcribe(RECORDING, null, p -> { })).isInstanceOf(JobPostponedException.class);
     }
 
     @Test
@@ -116,9 +117,9 @@ class FasterWhisperProviderTest {
                 Thread.currentThread().interrupt();
             }
         });
-        assertThatThrownBy(() -> provider.transcribe(RECORDING, p -> { })).isInstanceOf(SocketTimeoutException.class);
+        assertThatThrownBy(() -> provider.transcribe(RECORDING, null, p -> { })).isInstanceOf(SocketTimeoutException.class);
         assertThat(disconnected.await(5, TimeUnit.SECONDS)).isTrue();
-        assertThatThrownBy(() -> provider.transcribe(RECORDING, p -> {
+        assertThatThrownBy(() -> provider.transcribe(RECORDING, null, p -> {
             throw new JobStoppedException();
         })).isInstanceOf(JobStoppedException.class);
     }

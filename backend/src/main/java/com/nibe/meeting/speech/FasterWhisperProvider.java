@@ -57,9 +57,10 @@ public class FasterWhisperProvider implements SpeechToTextProvider {
     }
 
     @Override
-    public Transcription transcribe(Resource recording, JobProgress progress) throws IOException {
+    public Transcription transcribe(Resource recording, String language, JobProgress progress) throws IOException {
         long size = recording.contentLength(); // fails here, before calling the service, if the file is missing
-        var connection = (HttpURLConnection) properties.url().resolve("/transcribe").toURL().openConnection();
+        String path = language == null ? "/transcribe" : "/transcribe?language=" + language;
+        var connection = (HttpURLConnection) properties.url().resolve(path).toURL().openConnection();
         try {
             connection.setRequestMethod("POST");
             connection.setRequestProperty("Content-Type", "application/octet-stream");

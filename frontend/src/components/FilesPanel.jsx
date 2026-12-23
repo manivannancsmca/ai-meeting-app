@@ -2,13 +2,18 @@ import { Download, FileAudio, FileText, RotateCcw, Trash2, Upload } from 'lucide
 import { useId, useState } from 'react'
 import { ACCEPTED_FILES, createFileLink, deleteFile, MAX_FILE_BYTES, retryJob, transcribeFile, uploadFile } from '../api/meetings.js'
 import { formatSize } from '../utils/format.js'
+import { isActiveJob } from '../utils/jobs.js'
+import { LANGUAGE_ENTRIES } from '../utils/languages.js'
 import ConfirmDialog from './ConfirmDialog.jsx'
 import ErrorMessage from './ErrorMessage.jsx'
+import Select from './Select.jsx'
 import StatusBadge from './StatusBadge.jsx'
+import TranscribeForm from './TranscribeForm.jsx'
 
 export default function FilesPanel({ meetingId, files, canEdit, onChanged, onDeleted }) {
   const inputId = useId()
   const [progress, setProgress] = useState(null)
+  const [language, setLanguage] = useState('')
   const [error, setError] = useState(null)
   const [deleting, setDeleting] = useState(null)
   const uploading = progress !== null
@@ -30,7 +35,7 @@ export default function FilesPanel({ meetingId, files, canEdit, onChanged, onDel
     }
     setProgress(0)
     await run(async () => {
-      await uploadFile(meetingId, file, setProgress)
+      await uploadFile(meetingId, file, language, setProgress)
       await onChanged()
     })
     setProgress(null)
@@ -48,6 +53,14 @@ export default function FilesPanel({ meetingId, files, canEdit, onChanged, onDel
   return (
     <div className="space-y-4">
       <ErrorMessage error={error} />
+      {canEdit && (
+        <div>
+          <Select label="Spoken language of the recording" entries={LANGUAGE_ENTRIES} value={language} disabled={uploading} onChange={(e) => setLanguage(e.target.value)} />
+          <p className="mt-1.5 text-sm text-slate-500">
+            Choose it before you upload. If people mix Hindi and English, choose Hindi.
+          </p>
+        </div>
+      )}
       {canEdit && (
         <div
           onDragOver={(e) => e.preventDefault()}
@@ -113,16 +126,18 @@ export default function FilesPanel({ meetingId, files, canEdit, onChanged, onDel
                 <p className="mt-2 text-sm text-slate-500">{file.job.message}</p>
               )}
               {file.kind === 'RECORDING' && !file.job && canEdit && (
-                <p className="mt-2 text-sm text-slate-500">
-                  Not transcribed, because this meeting already had a transcript.{' '}
-                  <button
-                    type="button"
-                    onClick={() => run(async () => { await transcribeFile(file.id); await onChanged() })}
-                    className="font-medium text-brand-600 hover:underline"
-                  >
-                    Transcribe and replace the transcript
-                  </button>
-                </p>
+                <p className="mt-2 text-sm text-slate-500">Not transcribed, because this meeting already had a transcript.</p>
+              )}
+              {file.kind === 'RECORDING' && !isActiveJob(file.job) && canEdit && (
+                <details className="mt-2">
+                  <summary className="cursor-pointer text-sm font-medium text-brand-600">
+                    {file.job ? 'Transcribe again or in another language' : 'Transcribe this recording'}
+                  </summary>
+                  <TranscribeForm
+                    file={file}
+                    onStart={(chosen) => run(async () => { await transcribeFile(file.id, chosen); await onChanged() })}
+                  />
+                </details>
               )}
               {file.job?.status === 'FAILED' && (
                 <div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-red-700">

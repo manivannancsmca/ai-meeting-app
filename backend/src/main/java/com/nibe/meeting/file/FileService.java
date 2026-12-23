@@ -20,6 +20,7 @@ import java.util.HexFormat;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -33,6 +34,10 @@ public class FileService {
 
     private static final long MAX_TRANSCRIPT_BYTES = 20L * 1024 * 1024;
     private static final int MAX_NAME_LENGTH = 255;
+
+    /** What users can choose for a recording. The same list is in frontend/src/utils/languages.js. */
+    private static final Set<String> LANGUAGES = Set.of("ar", "bn", "de", "en", "es", "fr", "gu", "hi", "id", "it", "ja",
+            "kn", "ko", "ml", "mr", "nl", "pa", "pt", "ru", "ta", "te", "tr", "ur", "zh");
 
     private final MeetingFileRepository files;
     private final MeetingAccess access;
@@ -70,10 +75,11 @@ public class FileService {
     }
 
     /** Not one transaction: a large copy must not keep a database connection busy. */
-    public FileResponse upload(UUID meetingId, UUID userId, MultipartFile upload) throws IOException {
+    public FileResponse upload(UUID meetingId, UUID userId, MultipartFile upload, String language) throws IOException {
         access.require(meetingId, userId, AccessLevel.EDITOR);
         String name = cleanName(upload.getOriginalFilename());
         FileType type = checkType(name, upload);
+        String spoken = type.kind() == FileType.Kind.RECORDING ? checkLanguage(language) : null;
         String sha256 = sha256(upload);
         if (files.existsByMeetingIdAndSha256(meetingId, sha256)) {
             throw duplicate();
@@ -86,8 +92,9 @@ public class FileService {
         try {
             FileResponse saved = transaction.execute(status -> {
                 meetings.lock(meetingId); // of two recordings uploaded together, only one starts a transcription
-                MeetingFile file = files.saveAndFlush(
-                        new MeetingFile(meetingId, userId, type, name, upload.getSize(), sha256, key));
+                var added = new MeetingFile(meetingId, userId, type, name, upload.getSize(), sha256, key);
+                added.setLanguage(spoken);
+                MeetingFile file = files.saveAndFlush(added);
                 if (type.kind() == FileType.Kind.TRANSCRIPT) {
                     jobs.add(meetingId, file.getId(), userId, JobType.TRANSCRIPT_IMPORT);
                 } else if (!jobs.hasTranscriptOrWork(meetingId)) {
@@ -112,17 +119,19 @@ public class FileService {
         meters.counter("files.uploaded", "kind", kind.name().toLowerCase(Locale.ROOT)).increment(number);
     }
 
-    public void transcribe(UUID fileId, UUID userId) {
+    public void transcribe(UUID fileId, UUID userId, String language) {
         MeetingFile file = find(fileId);
         access.require(file.getMeetingId(), userId, AccessLevel.EDITOR);
         if (file.getFileType().kind() != FileType.Kind.RECORDING) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Only recordings can be transcribed.");
         }
+        String spoken = checkLanguage(language);
         transaction.executeWithoutResult(status -> {
             meetings.lock(file.getMeetingId()); // two clicks must not start two jobs
-            if (jobs.existsForFile(fileId)) {
-                throw new ApiException(HttpStatus.CONFLICT, "This recording was already sent for transcription.");
+            if (jobs.isFileInWork(fileId)) {
+                throw new ApiException(HttpStatus.CONFLICT, "This recording is already being transcribed.");
             }
+            find(fileId).setLanguage(spoken); // loaded in this transaction, so the change is saved with the job
             jobs.add(file.getMeetingId(), fileId, userId, JobType.TRANSCRIPTION);
         });
     }
@@ -171,6 +180,16 @@ public class FileService {
     private MeetingFile find(UUID fileId) {
         return files.findById(fileId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "This meeting was not found."));
+    }
+
+    private static String checkLanguage(String language) {
+        if (language == null || language.isBlank()) {
+            return null;
+        }
+        if (!LANGUAGES.contains(language)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "This language is not supported.");
+        }
+        return language;
     }
 
     private static FileType checkType(String name, MultipartFile upload) throws IOException {

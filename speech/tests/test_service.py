@@ -31,7 +31,7 @@ class FakePipeline:
             if self.fail:
                 raise RuntimeError("model crashed")
 
-        return segments(), SimpleNamespace(language="de")
+        return segments(), SimpleNamespace(language=options["language"] or "de")
 
 
 @pytest.fixture
@@ -66,6 +66,12 @@ def test_streams_info_segments_and_end(client):
                        "confidence": 0.905, "speaker": None}
     assert progress["positionMs"] == info["durationMs"]
     assert done == {"type": "done", "language": "de"}
+
+
+def test_uses_the_chosen_language(client):
+    text = client.post("/transcribe?language=hi", content=wav(1)).text
+    assert text.endswith('{"type": "done", "language": "hi"}\n')
+    assert client.post("/transcribe?language=xx", content=wav(1)).status_code == 422
 
 
 def test_segments_are_cut_where_the_speaker_changes():

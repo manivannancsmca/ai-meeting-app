@@ -19,7 +19,7 @@ public class FakeSpeechProvider implements SpeechToTextProvider {
     public volatile boolean endlessWorkStopped;
 
     @Override
-    public Transcription transcribe(Resource recording, JobProgress progress) throws IOException {
+    public Transcription transcribe(Resource recording, String language, JobProgress progress) throws IOException {
         String content = recording.getContentAsString(StandardCharsets.ISO_8859_1);
         if (content.contains("needs-service") && offline) {
             throw new JobPostponedException("Waiting for the speech service.");
@@ -37,7 +37,7 @@ public class FakeSpeechProvider implements SpeechToTextProvider {
                 endlessWorkStopped = true;
             }
         }
-        return new Transcription("fake-model", "en", content.contains("silence") ? List.of() : List.of(
+        return new Transcription("fake-model", language == null ? "en" : language, content.contains("silence") ? List.of() : List.of(
                 new ParsedSegment(null, 0L, 1500L, "Good morning.", 0.95f),
                 new ParsedSegment(null, 1500L, 4000L, "We ship on Fryday.", 0.4f),
                 new ParsedSegment(null, 4000L, 5000L, "Uh.", 0.3f)));

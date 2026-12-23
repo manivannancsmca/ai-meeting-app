@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -17,6 +18,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.ResultActions;
 
 /** Automatic transcription and the correction of transcripts. */
@@ -103,11 +105,48 @@ class TranscriptionIT extends IntegrationTest {
         transcribe(newUser(), file).andExpect(status().isNotFound());
         transcribe(viewer, file).andExpect(status().isForbidden());
         transcribe(owner, file).andExpect(status().isAccepted());
-        transcribe(owner, file).andExpect(status().isConflict());
         awaitStatus(owner, meeting, "COMPLETED");
         transcript(owner, meeting).andExpect(jsonPath("$.versionNumber").value(2))
                 .andExpect(jsonPath("$.sourceFileId").value(file))
                 .andExpect(jsonPath("$.origin").value("SPEECH"));
+    }
+
+    @Test
+    void recordingIsTranscribedInTheChosenLanguageAndAgainInAnother() throws Exception {
+        TestUser owner = newUser();
+        String meeting = newMeeting(owner, "Demo");
+        mvc.perform(multipart(meeting + "/files").file(new MockMultipartFile("file", "call.mp4", null, recording("a")))
+                .param("language", "xx").header("Authorization", owner.bearer())).andExpect(status().isBadRequest());
+        String file = JsonPath.read(mvc.perform(multipart(meeting + "/files")
+                .file(new MockMultipartFile("file", "call.mp4", null, recording("a")))
+                .param("language", "hi").header("Authorization", owner.bearer())).andExpect(status().isAccepted())
+                .andExpect(jsonPath("$.language").value("hi")).andReturn().getResponse().getContentAsString(), "$.id");
+        awaitStatus(owner, meeting, "COMPLETED");
+        transcript(owner, meeting).andExpect(jsonPath("$.language").value("hi"));
+
+        transcribe(owner, file, "xx").andExpect(status().isBadRequest());
+        transcribe(owner, file, "ta").andExpect(status().isAccepted());
+        await().untilAsserted(() -> transcript(owner, meeting).andExpect(jsonPath("$.versionNumber").value(2))
+                .andExpect(jsonPath("$.language").value("ta")));
+        awaitStatus(owner, meeting, "COMPLETED");
+        // Without a language it is detected again.
+        transcribe(owner, file).andExpect(status().isAccepted());
+        await().untilAsserted(() -> transcript(owner, meeting).andExpect(jsonPath("$.versionNumber").value(3))
+                .andExpect(jsonPath("$.language").value("en")));
+        mvc.perform(get(meeting + "/transcript/versions").header("Authorization", owner.bearer()))
+                .andExpect(jsonPath("$.length()").value(3));
+    }
+
+    @Test
+    void recordingIsNotTranscribedTwiceAtTheSameTime() throws Exception {
+        TestUser owner = newUser();
+        String meeting = newMeeting(owner, "Demo");
+        String file = JsonPath.read(upload(owner, meeting, "call.mp4", recording("endless"))
+                .andReturn().getResponse().getContentAsString(), "$.id");
+        transcribe(owner, file).andExpect(status().isConflict());
+        awaitStatus(owner, meeting, "RUNNING");
+        transcribe(owner, file).andExpect(status().isConflict());
+        mvc.perform(delete(meeting).header("Authorization", owner.bearer())).andExpect(status().isNoContent());
     }
 
     @Test
@@ -179,6 +218,11 @@ class TranscriptionIT extends IntegrationTest {
 
     private ResultActions transcribe(TestUser user, String file) throws Exception {
         return mvc.perform(post("/api/v1/files/" + file + "/transcription").header("Authorization", user.bearer()));
+    }
+
+    private ResultActions transcribe(TestUser user, String file, String language) throws Exception {
+        return mvc.perform(post("/api/v1/files/" + file + "/transcription").param("language", language)
+                .header("Authorization", user.bearer()));
     }
 
     private static byte[] recording(String behaviour) {

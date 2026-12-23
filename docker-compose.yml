@@ -23,7 +23,7 @@ services:
   speech:
     build: ./speech
     environment:
-      WHISPER_MODEL: ${WHISPER_MODEL:-small}
+      WHISPER_MODEL: ${WHISPER_MODEL:-large-v3-turbo}
       WHISPER_LANGUAGE: ${WHISPER_LANGUAGE:-}
       WHISPER_THREADS: ${WHISPER_THREADS:-6}
       SPEAKER_SEPARATION: ${SPEAKER_SEPARATION:-true}

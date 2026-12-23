@@ -42,15 +42,19 @@ public class FileController {
     @PostMapping(path = "/meetings/{meetingId}/files", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.ACCEPTED)
     public FileResponse upload(@PathVariable UUID meetingId, @CurrentUserId UUID userId,
-            @RequestParam MultipartFile file) throws IOException {
-        return files.upload(meetingId, userId, file);
+            @RequestParam MultipartFile file, @RequestParam(required = false) String language) throws IOException {
+        return files.upload(meetingId, userId, file, language);
     }
 
-    /** For recordings that were not transcribed automatically because the meeting already had a transcript. */
+    /**
+     * Transcribes a recording again, for example in another language, or for the first time if the meeting already had a
+     * transcript when it was uploaded. The earlier transcript stays in the history.
+     */
     @PostMapping("/files/{id}/transcription")
     @ResponseStatus(HttpStatus.ACCEPTED)
-    public void transcribe(@PathVariable UUID id, @CurrentUserId UUID userId) {
-        files.transcribe(id, userId);
+    public void transcribe(@PathVariable UUID id, @CurrentUserId UUID userId,
+            @RequestParam(required = false) String language) {
+        files.transcribe(id, userId, language);
     }
 
     @DeleteMapping("/files/{id}")

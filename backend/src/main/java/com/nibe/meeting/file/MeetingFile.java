@@ -26,6 +26,7 @@ public class MeetingFile extends BaseEntity {
     private String sha256;
 
     private String storageKey;
+    private String language;
 
     protected MeetingFile() {
     }
@@ -63,5 +64,14 @@ public class MeetingFile extends BaseEntity {
 
     public String getStorageKey() {
         return storageKey;
+    }
+
+    /** Language code chosen by a user, or null when the speech model detects it. */
+    public String getLanguage() {
+        return language;
+    }
+
+    void setLanguage(String language) {
+        this.language = language;
     }
 }

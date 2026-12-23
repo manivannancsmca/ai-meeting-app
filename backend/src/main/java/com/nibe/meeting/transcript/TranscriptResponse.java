@@ -6,7 +6,7 @@ import java.util.UUID;
 
 /**
  * @param sourceFileId the recording or transcript file that the text came from, or null
- * @param language     language code detected by the speech model, or null
+ * @param language     language code chosen by a user or detected by the speech model, or null
  */
 public record TranscriptResponse(
         int versionNumber, TranscriptOrigin origin, Integer restoredVersion, UUID sourceFileId, String language, Instant createdAt,

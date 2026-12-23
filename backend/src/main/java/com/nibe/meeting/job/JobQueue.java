@@ -62,8 +62,9 @@ public class JobQueue {
                 """).params(meetingId, meetingId).query(Boolean.class).single();
     }
 
-    public boolean existsForFile(UUID fileId) {
-        return jdbc.sql("select exists (select 1 from processing_jobs where file_id = ?)")
+    /** True while a job for this file is waiting or running. */
+    public boolean isFileInWork(UUID fileId) {
+        return jdbc.sql("select exists (select 1 from processing_jobs where file_id = ? and status in ('QUEUED', 'RUNNING'))")
                 .params(fileId).query(Boolean.class).single();
     }
 

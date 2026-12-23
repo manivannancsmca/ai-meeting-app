@@ -8,8 +8,9 @@ import org.springframework.core.io.Resource;
 public interface SpeechToTextProvider {
 
     /**
+     * @param language language code such as "en", or null to detect it
      * @throws com.nibe.meeting.job.JobFailedException    when the recording itself is the problem
      * @throws com.nibe.meeting.job.JobPostponedException when the provider is not available at the moment
      */
-    Transcription transcribe(Resource recording, JobProgress progress) throws IOException;
+    Transcription transcribe(Resource recording, String language, JobProgress progress) throws IOException;
 }
