@@ -1,0 +1,6 @@
+Task: answer the question with the lines above.
+found: false if the lines do not answer the question. Then leave statements empty.
+statements: the answer in one to six short sentences, without repetition. For each sentence give in "lines" the numbers of the lines that prove it.
+Newer meetings come first and replace what older meetings say: answer with the newest state, and mention the older one only as "before".
+The people in a meeting are not everybody: never conclude from them how many people a company or a team has.
+Do not repeat a question or a proposal if a later line answers it. A proposal is not a decision.

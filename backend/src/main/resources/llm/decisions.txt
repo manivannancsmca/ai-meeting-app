@@ -1,0 +1,13 @@
+Task: list proposals and decisions of the group. Tasks for one person, such as sending a document, are not decisions.
+line: number of the line with the decision or proposal.
+title: the result as a complete short sentence, so that a reader who was not there knows what applies now.
+Name the chosen option, date or amount. Never write only the subject, such as "Venue" or "Date of the event".
+description: the reason or condition that was given, or "".
+type: CONFIRMED if the group clearly agreed or the responsible person clearly decided.
+People often agree some lines after the proposal. List it once, as CONFIRMED, with the line where it was agreed.
+PROPOSED if somebody suggested it and there was no clear agreement.
+OPEN if it was postponed, will be discussed later or needs more information.
+REJECTED if it was refused.
+owner: the person who decided or proposed it, or "".
+category: BUDGET for money and purchases, PLANNING for dates and releases, TECHNICAL for systems and tools,
+PRODUCT for features, PEOPLE for staff, otherwise OTHER.

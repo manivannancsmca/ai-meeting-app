@@ -1,0 +1,8 @@
+Task: list the action items: work that a person accepted or was asked to do after the meeting.
+Suggestions, wishes and finished work are not action items.
+line: number of the line where the task is given or accepted.
+title: the whole task in three to ten words: a verb and what it is about.
+description: one sentence with details from the transcript, or "".
+assignee: name of the person who does it, or "" if nobody was named.
+due: the exact words in that line that say when it must be done, or "".
+priority: HIGH only if somebody says that it is urgent, otherwise MEDIUM.

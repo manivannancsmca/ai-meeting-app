@@ -1,0 +1,581 @@
+# Project Development Requirement Document
+# AI Meeting Notes and Knowledge Assistant
+
+## 1. Project Overview
+
+Build a production-ready AI-powered Meeting Notes and Knowledge Assistant that converts meeting recordings and transcripts into structured, searchable, and reusable business knowledge.
+
+The application should allow users to upload meeting recordings or transcripts, automatically process the content, generate meaningful meeting summaries, extract action items, identify decisions, and search historical meeting information using natural language.
+
+The system should use AI, speech-to-text technology, and Retrieval-Augmented Generation (RAG) to make information from previous meetings accessible and useful.
+
+The application must be scalable, secure, maintainable, and suitable for real-world enterprise usage.
+
+## 2. Role and Responsibility
+
+Act as a Principal Software Architect, Senior Java Spring Boot Developer, AI Engineer, and React Developer.
+
+Analyze the complete requirements before implementation.
+
+Design and implement the application using clean architecture, appropriate design patterns, and production-ready engineering practices.
+
+Do not overengineer the application. Select technologies based on actual requirements and explain significant architecture decisions.
+
+## 3. Proposed Technology Stack
+
+### Frontend
+- React JS.
+- Vite.
+- JavaScript (do not use TypeScript).
+- Tailwind CSS.
+- REST API integration.
+- Responsive user interface.
+
+### Backend
+- Java 25.
+- Spring Boot 4.x.
+- Spring AI.
+- Spring Security.
+- Spring Data JPA.
+- Hibernate.
+- Maven.
+- REST APIs.
+- PostgreSQL.
+
+### AI and LLM
+- Ollama for locally hosted LLMs.
+- Google Gemini API for cloud-based LLMs.
+- Spring AI for LLM integration and orchestration.
+- Configurable LLM routing and fallback.
+
+### Speech-to-Text
+Evaluate:
+- Whisper.
+- Faster-Whisper.
+- Google Speech-to-Text.
+- Other suitable speech-to-text providers.
+
+Support configurable speech-to-text providers.
+
+### RAG and Vector Search
+Evaluate:
+- PostgreSQL with pgvector.
+- Qdrant.
+
+Recommend one primary vector storage approach based on expected data volume, search requirements, operational complexity, and scalability.
+
+### Monitoring and Infrastructure
+- Docker Compose.
+- Prometheus.
+- Grafana.
+- Grafana Loki.
+- OpenTelemetry.
+- Redis or Kafka only when technically justified.
+
+Verify compatibility between selected technology versions before implementation.
+
+## 4. User Management and Security
+
+Implement:
+
+- User registration and authentication.
+- Login and logout.
+- JWT-based authentication or OAuth2 where appropriate.
+- Role-based access control.
+- Meeting ownership.
+- Meeting-level access permissions.
+- Participant access management.
+- Secure document and recording access.
+- Audit logging.
+
+Ensure that users can only access meetings and transcripts for which they have permission.
+
+For future enterprise usage, evaluate multi-tenant support.
+
+## 5. Meeting Recording and Transcript Upload
+
+Allow users to upload:
+
+### Audio formats
+- MP3.
+- WAV.
+- M4A.
+- AAC.
+- Other formats supported by the selected transcription provider.
+
+### Video formats
+- MP4.
+- MOV.
+- WebM.
+- Other formats supported by the selected processing pipeline.
+
+### Transcript formats
+- TXT.
+- PDF.
+- DOCX.
+- SRT.
+- VTT.
+
+Requirements:
+
+1. Validate file type and size.
+2. Validate uploaded content.
+3. Store original files securely.
+4. Generate a unique meeting identifier.
+5. Capture meeting title, date, description, and participants.
+6. Track upload and processing status.
+7. Support asynchronous processing for large files.
+8. Handle failed uploads and processing retries.
+9. Prevent duplicate processing where possible.
+10. Maintain original uploaded files and processed transcript versions.
+
+Evaluate whether video processing should extract audio using FFmpeg before sending it to the speech-to-text service.
+
+## 6. Speech-to-Text Processing
+
+Automatically convert uploaded audio and video recordings into text.
+
+Implement:
+
+- Speech recognition.
+- Speaker diarization.
+- Speaker identification and labeling.
+- Timestamp generation.
+- Multilingual transcription where supported.
+- Punctuation and sentence formatting.
+- Transcript correction workflow.
+- Confidence information where supported.
+
+Store transcript segments with:
+
+- Meeting ID.
+- Speaker ID.
+- Speaker name, when identified.
+- Start timestamp.
+- End timestamp.
+- Transcript text.
+- Processing metadata.
+
+Do not assume that speaker diarization automatically identifies the real-world identity of a speaker. Provide a mechanism for users to correct speaker names.
+
+Support manual transcript upload as an alternative to speech-to-text processing.
+
+## 7. AI Meeting Summary Generation
+
+Generate structured meeting summaries using the selected LLM.
+
+The summary should contain:
+
+1. Meeting title.
+2. Meeting date.
+3. Meeting participants.
+4. Meeting objective.
+5. Executive summary.
+6. Key discussion topics.
+7. Important points discussed.
+8. Decisions made.
+9. Action items.
+10. Pending questions.
+11. Risks and blockers.
+12. Next steps.
+
+Allow users to regenerate summaries when the transcript is corrected.
+
+Maintain the summary version history.
+
+Ensure generated summaries are grounded in the actual transcript. Do not invent discussion points or decisions.
+
+## 8. Action Item Extraction
+
+Automatically identify action items from meeting discussions.
+
+Each action item should support:
+
+- Action item title.
+- Detailed description.
+- Assigned participant.
+- Responsible person.
+- Due date.
+- Priority.
+- Status.
+- Related meeting.
+- Supporting transcript reference.
+- Created date.
+- Updated date.
+
+Possible statuses:
+
+- Pending.
+- In Progress.
+- Completed.
+- Blocked.
+- Cancelled.
+
+Allow users to manually create, edit, assign, and update action items.
+
+Important:
+- Do not automatically assign an action item to a participant without sufficient evidence.
+- Mark uncertain assignments for user confirmation.
+- Do not invent deadlines.
+- Preserve the transcript reference for every extracted action item.
+
+## 9. Decision Extraction
+
+Identify important decisions made during meetings.
+
+Store:
+
+- Decision title.
+- Decision description.
+- Decision category.
+- Decision owner, when available.
+- Meeting ID.
+- Supporting transcript segment.
+- Decision timestamp.
+- Approval or confirmation status, where applicable.
+
+Distinguish between:
+
+- Confirmed decisions.
+- Proposed decisions.
+- Open discussion points.
+- Rejected proposals.
+
+Do not treat every suggestion or discussion point as an approved decision.
+
+## 10. RAG-Based Meeting Knowledge Assistant
+
+Implement a RAG-based conversational assistant that allows users to ask questions about their previous meetings.
+
+Example questions:
+
+- What did we discuss in last week's project meeting?
+- What decisions were made about the payment module?
+- Who was assigned the database migration task?
+- What were the pending action items from the previous meeting?
+- What issues were discussed across the last five meetings?
+- What was the agreed deadline for the deployment?
+- Compare the decisions made in two different meetings.
+
+### RAG Pipeline
+
+Meeting Transcript → Text Normalization → Chunking → Metadata Enrichment → Embedding Generation → Vector Storage.
+
+### Query Pipeline
+
+User Question → Authentication → Access-Control Filtering → Query Processing → Retrieval → Reranking → Context Assembly → LLM Response → Citation Validation → Answer.
+
+Include:
+
+- Meeting-level metadata filtering.
+- User and tenant-level access filtering.
+- Semantic search.
+- Keyword search.
+- Hybrid retrieval where justified.
+- Query rewriting.
+- Reranking.
+- Context window management.
+- Source citations.
+- Transcript timestamps.
+- Insufficient-information handling.
+
+Every answer should provide references to the relevant meeting, transcript segment, and timestamp wherever available.
+
+The assistant must not expose information from meetings that the authenticated user cannot access.
+
+## 11. LLM Orchestration and Routing
+
+Integrate Ollama and Gemini through a centralized LLM orchestration component.
+
+Support:
+
+- Configurable model selection.
+- Task-based model routing.
+- Model fallback.
+- Timeout handling.
+- Retry.
+- Circuit breaker.
+- Rate limiting.
+- Token usage tracking.
+- Cost estimation.
+- Model availability monitoring.
+
+Evaluate different models for:
+
+- Meeting summaries.
+- Action item extraction.
+- Decision extraction.
+- Question answering.
+- Transcript classification.
+
+Do not use an expensive model for every task without justification.
+
+Keep LLM provider configuration outside business logic.
+
+## 12. Document and Meeting Lifecycle Management
+
+Support:
+
+- Meeting creation.
+- Recording upload.
+- Transcript upload.
+- Transcript correction.
+- Summary regeneration.
+- Action item updates.
+- Decision updates.
+- Meeting deletion.
+- Meeting archival.
+- Meeting version history.
+
+When an existing transcript is updated:
+
+- Detect whether the transcript content has changed.
+- Maintain transcript versions.
+- Identify changed content where reliable.
+- Reprocess affected summaries and extracted information.
+- Update affected RAG chunks and embeddings.
+- Remove obsolete vectors.
+- Maintain consistency between PostgreSQL and the vector database.
+
+Do not reprocess every meeting unnecessarily.
+
+## 13. Database Design
+
+Design a normalized PostgreSQL schema.
+
+Evaluate and define tables for:
+
+- users.
+- roles.
+- user_roles.
+- meetings.
+- meeting_participants.
+- meeting_files.
+- meeting_transcripts.
+- transcript_segments.
+- transcript_versions.
+- meeting_summaries.
+- meeting_decisions.
+- meeting_action_items.
+- meeting_action_item_history.
+- meeting_embeddings or vector records, depending on the chosen architecture.
+- llm_providers.
+- llm_models.
+- llm_usage_logs.
+- audit_logs.
+
+Use Flyway database migrations.
+
+Include appropriate indexes, foreign keys, constraints, and audit fields.
+
+Avoid unnecessary duplication of transcript content.
+
+## 14. Monitoring and Observability
+
+Monitor the complete application and AI processing pipeline.
+
+### Meeting Processing Metrics
+- Total meetings uploaded.
+- Audio/video processing duration.
+- Transcription processing duration.
+- Transcription failures.
+- Speaker diarization performance.
+- Summary generation duration.
+- Action item extraction status.
+- Decision extraction status.
+
+### RAG Metrics
+- Total indexed meetings.
+- Total indexed transcript chunks.
+- Embedding generation duration.
+- Retrieval latency.
+- Search relevance.
+- Reranking performance.
+- Failed indexing jobs.
+
+### LLM Metrics
+- Provider and model usage.
+- Input and output tokens.
+- Total token consumption.
+- API latency.
+- Success and failure rates.
+- Retry count.
+- Fallback count.
+- Estimated model cost.
+
+Use Prometheus and Grafana for metrics, Loki for logs, and OpenTelemetry for tracing.
+
+Avoid logging confidential transcripts, raw audio content, passwords, or sensitive prompts unnecessarily.
+
+## 15. Testing Requirements
+
+Implement:
+
+- Unit tests.
+- Integration tests.
+- REST API tests.
+- Repository tests.
+- Security tests.
+- File upload validation tests.
+- Transcription workflow tests.
+- Summary generation tests.
+- Action item extraction tests.
+- Decision extraction tests.
+- RAG retrieval tests.
+- Access-control tests.
+- LLM provider failure tests.
+
+Mock external speech-to-text and LLM APIs in automated tests.
+
+Create a representative evaluation dataset for measuring summary accuracy, action item extraction quality, decision extraction quality, and RAG answer quality.
+
+## 16. Deployment Requirements
+
+Provide a Docker Compose environment for local development.
+
+Include the required services:
+
+- Spring Boot backend.
+- React frontend.
+- PostgreSQL.
+- Vector database if separate from PostgreSQL.
+- Ollama.
+- Prometheus.
+- Grafana.
+- Loki.
+- Tracing backend.
+
+Use persistent volumes for PostgreSQL, vector data, and model data.
+
+Explain how uploaded recordings and processed files should be stored securely.
+
+Design production deployment with:
+
+- Secure object storage.
+- Environment-specific configuration.
+- Secrets management.
+- Database backup and recovery.
+- Monitoring and alerting.
+- Horizontal scaling.
+- Background job processing.
+- Retention policies.
+
+## 17. Development Standards
+
+Follow clean, maintainable Spring Boot architecture.
+
+Separate responsibilities into:
+
+- Controller.
+- Service.
+- Service implementation where appropriate.
+- Repository.
+- Entity.
+- DTO.
+- Mapper.
+- Configuration.
+- Security.
+- Exception handling.
+- Speech processing.
+- AI orchestration.
+- RAG services.
+- Monitoring.
+
+Frontend requirements:
+
+- Clean and responsive React interface.
+- Reusable components.
+- Separate API integration layer.
+- Loading and processing states.
+- Error handling.
+- Meeting dashboard.
+- Meeting details and transcript viewer.
+- Summary, decisions, and action item screens.
+- Conversational meeting assistant.
+
+Do not introduce unnecessary abstractions or dependencies.
+
+## 18. Required Deliverables
+
+Create the following documentation:
+
+docs/
+- architecture/
+- database/
+- api/
+- speech-to-text/
+- meeting-processing/
+- rag/
+- llm-orchestration/
+- security/
+- observability/
+- deployment/
+- testing/
+
+Create the main document:
+
+`PROJECT_DEVELOPMENT_REQUIREMENTS.md`
+
+Include:
+
+1. Business requirements.
+2. Functional requirements.
+3. Non-functional requirements.
+4. Architecture decisions.
+5. Technology selection and justification.
+6. Mermaid architecture diagrams.
+7. Database schema.
+8. API specifications.
+9. Audio/video processing workflow.
+10. Speech-to-text workflow.
+11. Meeting summary workflow.
+12. Action item extraction workflow.
+13. Decision extraction workflow.
+14. RAG architecture.
+15. LLM routing.
+16. Security requirements.
+17. Monitoring and observability.
+18. Deployment architecture.
+19. Implementation roadmap.
+20. Testing strategy.
+21. Risks and mitigation.
+
+## 19. Execution Instructions
+
+Before implementation:
+
+1. Analyze the existing repository and its structure.
+2. Identify existing reusable modules and configurations.
+3. Review the complete requirements.
+4. Identify missing business requirements.
+5. Identify architectural risks.
+6. Recommend appropriate technologies and versions.
+7. Prepare the development documentation.
+
+Do not start implementation until the architecture and development requirements are clearly documented.
+
+Preserve valid existing functionality if extending an existing application.
+
+Do not invent business rules. Mark unresolved decisions as assumptions or open questions.
+
+Do not overengineer the application.
+
+## 20. Final Review
+
+Before completing the work, provide:
+
+- Recommended architecture.
+- Technology selection and reasoning.
+- Database design.
+- API design.
+- Major workflows.
+- Security approach.
+- RAG strategy.
+- AI model strategy.
+- Implementation phases.
+- Risks and unresolved decisions.
+- Production-readiness checklist.
+
+Note: Frontend UI Screen path: C:\Users\bgi391\Downloads\ai-meeting-ui.jpg
+
+The documentation must be sufficiently detailed to serve as the primary blueprint for developing the complete application incrementally.

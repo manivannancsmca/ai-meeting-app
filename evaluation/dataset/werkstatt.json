@@ -1,0 +1,26 @@
+{
+  "title": "Neue Maschine",
+  "date": "2026-12-14",
+  "people": ["Karin", "Stefan", "Aylin"],
+  "facts": {
+    "The old press failed three times": ["press", "three|dreimal|drei|3|ausgefallen|fail|repa"],
+    "Brandt is chosen": ["brandt"],
+    "Brandt costs 62,000 euros": ["62"],
+    "The floor may be too weak": ["boden|floor"]
+  },
+  "forbidden": [],
+  "actions": [
+    { "name": "Send the order to Brandt", "words": ["bestell|order"], "assignee": "Aylin", "due": "2026-12-18|null" },
+    { "name": "Call the engineering office about the floor", "words": ["ingenieur|engineer|boden|floor|fachmann|expert"], "assignee": "Stefan", "due": "2026-12-15|null" }
+  ],
+  "optionalActions": [],
+  "decisions": [
+    { "name": "Order from Brandt", "words": ["brandt|maschine|machine|press"], "type": "CONFIRMED|PROPOSED" },
+    { "name": "Sell the old press", "words": ["alte|old|verkauf|sell"], "type": "OPEN|PROPOSED" }
+  ],
+  "questions": [
+    { "ask": "Bei wem bestellen wir die neue Maschine?", "words": ["brandt"] },
+    { "ask": "Was kostet die Maschine von Brandt?", "words": ["62"] },
+    { "ask": "Wer ruft das Ingenieurbüro an?", "words": ["stefan"] }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "type": "object",
+  "properties": {
+    "objective": {
+      "type": "string"
+    },
+    "overview": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "objective",
+    "overview"
+  ]
+}

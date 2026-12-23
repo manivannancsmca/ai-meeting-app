@@ -1,0 +1,9 @@
+apiVersion: 1
+
+providers:
+  - name: ai-meeting
+    folder: AI Meeting
+    type: file
+    updateIntervalSeconds: 30 # notices changed files
+    options:
+      path: /etc/grafana/provisioning/dashboards

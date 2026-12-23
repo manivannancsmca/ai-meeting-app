@@ -1,0 +1,128 @@
+spring:
+  application:
+    name: meeting-backend
+  config:
+    # Local runs read the project's single .env file. In containers, real environment variables are used.
+    import: "optional:file:../.env[.properties]"
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5433}/${DB_NAME:meeting}?logServerErrorDetail=false # the detail repeats values such as an email address
+    username: ${DB_USER:meeting}
+    password: ${DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate # Flyway owns the schema
+    properties:
+      hibernate:
+        jdbc.batch_size: 100
+        order_inserts: true
+  servlet:
+    multipart:
+      max-file-size: 500MB # keep in step with frontend/nginx.conf and frontend/src/api/meetings.js
+      max-request-size: 501MB
+  threads:
+    virtual:
+      enabled: true
+
+server:
+  port: ${BACKEND_PORT:8090}
+  forward-headers-strategy: native # the address of the visitor, as reported by a proxy in a private network
+
+springdoc: # Swagger. It shows the complete API, so it is only on where the setting says so
+  api-docs:
+    enabled: ${API_DOCS_ENABLED:false}
+  swagger-ui:
+    enabled: ${API_DOCS_ENABLED:false}
+
+management:
+  server:
+    port: ${MANAGEMENT_PORT:8091} # not published by Docker, so metrics are not visible from outside
+  endpoints:
+    web:
+      exposure:
+        include: health, prometheus
+  # Traces and logs are only sent when a target is given, see the backend in docker-compose.yml.
+  tracing:
+    sampling:
+      probability: ${TRACE_SAMPLING:1.0}
+  observations:
+    enable:
+      tasks.scheduled: false # looking for new jobs every two seconds is not worth a trace
+      spring.security: false
+  metrics:
+    system:
+      diskspace:
+        paths: ${app.storage.root}
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+      slo: # limits of the histograms
+        background.job: 1s, 5s, 15s, 30s, 1m, 2m, 5m, 10m, 20m, 1h, 3h
+        llm.call: 1s, 5s, 15s, 30s, 1m, 2m, 3m, 5m, 10m, 15m
+        llm.embedding: 100ms, 250ms, 500ms, 1s, 2s, 5s, 15s, 1m
+        rag.retrieval: 50ms, 100ms, 250ms, 500ms, 1s, 2s, 5s, 15s, 1m
+        rag.similarity: 0.2, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.7, 0.8
+  health:
+    diskspace:
+      path: ${app.storage.root}
+  # When the monitoring containers are off, a failed export is not worth a line in the log every few seconds.
+logging:
+  level:
+    io.opentelemetry.exporter: "off"
+    io.opentelemetry.sdk: "off"
+
+app:
+  storage:
+    root: ${STORAGE_DIR:../data/files}
+  jobs:
+    poll-interval: 2s
+    retry-delay: 10s
+    postpone-delay: 15s
+    heartbeat-interval: 20s
+    claim-timeout: 2m
+    max-attempts: 3
+  monitoring:
+    interval: 30s # how often stored numbers and other services are checked
+  speech:
+    provider: faster-whisper
+    url: ${SPEECH_URL:http://localhost:${SPEECH_PORT:8095}}
+    read-timeout: 10m
+  llm:
+    timeout: 15m # one answer can take minutes without a graphics card
+    ollama-url: ${OLLAMA_URL:http://localhost:11434}
+    embedding-model: ${EMBEDDING_MODEL:bge-m3} # always local, also when Gemini is on
+    daily-tokens-per-user: ${DAILY_TOKENS_PER_USER:500000} # input and output together, 0: no limit
+    gemini-enabled: ${GEMINI_ENABLED:false} # true sends meeting content to Google
+    gemini-api-key: ${GEMINI_API_KEY:}
+    models:
+      local:
+        provider: ollama
+        name: ${OLLAMA_MODEL:llama3.1:8b}
+        requests-per-minute: 600
+        input-price: 0
+        output-price: 0
+      gemini:
+        provider: gemini
+        name: ${GEMINI_MODEL:}
+        requests-per-minute: ${GEMINI_REQUESTS_PER_MINUTE:10}
+        # US dollars for one million tokens, used to estimate cost
+        input-price: ${GEMINI_INPUT_PRICE:0}
+        output-price: ${GEMINI_OUTPUT_PRICE:0}
+    routes: # models to try for each task, best first
+      meeting-notes: [local, gemini]
+      action-items: [local, gemini]
+      decisions: [local, gemini]
+      overview: [local, gemini]
+      answer: [local, gemini]
+  notes:
+    part-bytes: ${NOTES_PART_BYTES:6000} # largest piece of a transcript that the model reads at once, see docs/testing/evaluation.md
+  auth:
+    jwt-secret: ${JWT_SECRET}
+    access-token-ttl: 15m
+    refresh-token-ttl: 7d
+    cookie-secure: ${COOKIE_SECURE:true}
+    registration-enabled: ${REGISTRATION_ENABLED:true}
+    attempt-window: 15m
+    max-attempts: 5
+    max-attempts-per-address: 50
+    max-attempts-per-account: 100

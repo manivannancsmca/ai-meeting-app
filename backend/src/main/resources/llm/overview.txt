@@ -1,0 +1,3 @@
+Task: the lines above are checked notes of one meeting. Write a summary for somebody who was not there.
+objective: what the meeting was about, in one sentence.
+overview: three to five sentences about the most important results. Say that something was decided only if the notes call it "Decided".

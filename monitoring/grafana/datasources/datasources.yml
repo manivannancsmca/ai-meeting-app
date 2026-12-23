@@ -1,0 +1,22 @@
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    uid: prometheus
+    type: prometheus
+    url: http://prometheus:9090
+    isDefault: true
+    jsonData:
+      timeInterval: 15s
+
+  - name: Loki
+    uid: loki
+    type: loki
+    url: http://loki:3100
+    jsonData:
+      derivedFields: # a link from each log line to its trace, in the pages of Jaeger
+        - name: Trace
+          urlDisplayLabel: Open trace
+          matcherType: label
+          matcherRegex: trace_id
+          url: http://localhost:$JAEGER_PORT/trace/$${__value.raw}

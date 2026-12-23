@@ -1,0 +1,46 @@
+# Problems that somebody should look at. They are shown in Grafana and at http://localhost:9091/alerts.
+groups:
+  - name: meeting-app
+    rules:
+      - alert: BackendDown
+        expr: up{job="backend"} == 0
+        for: 2m
+        annotations:
+          summary: The backend does not answer.
+
+      - alert: DependencyDown
+        expr: dependency_up == 0
+        for: 5m
+        annotations:
+          summary: "{{ $labels.name }} is not available. Processing waits until it is back."
+
+      - alert: JobsFailing
+        expr: sum by (type) (increase(background_job_seconds_count{outcome="failed"}[15m])) > 0
+        annotations:
+          summary: "A {{ $labels.type }} job failed for good. The log has the reason."
+
+      - alert: JobsWaiting
+        expr: background_jobs_oldest_waiting_seconds > 3600
+        for: 5m
+        annotations:
+          summary: "A {{ $labels.type }} job has been waiting for more than an hour."
+
+      - alert: ServerErrors
+        expr: sum(increase(http_server_requests_seconds_count{status=~"5.."}[10m])) > 5
+        annotations:
+          summary: More than 5 requests ended with a server error in 10 minutes.
+
+      - alert: LanguageModelProblems
+        expr: |
+          sum by (model) (increase(llm_call_seconds_count{outcome!="ok"}[30m])) > 3
+          and
+          sum by (model) (increase(llm_call_seconds_count{outcome!="ok"}[30m]))
+            > 0.3 * sum by (model) (increase(llm_call_seconds_count[30m]))
+        annotations:
+          summary: "More than 30% of the requests to {{ $labels.model }} failed or gave no usable answer."
+
+      - alert: DiskAlmostFull
+        expr: disk_free_bytes / disk_total_bytes < 0.1
+        for: 5m
+        annotations:
+          summary: Less than 10% of the disk for uploaded files is free.

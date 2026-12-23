@@ -1,0 +1,28 @@
+{
+  "title": "New office",
+  "date": "2026-12-14",
+  "people": ["Omar", "Priya", "Tom"],
+  "facts": {
+    "The harbour building is chosen": ["harbou?r"],
+    "The rent is 20 percent higher": ["20 ?(%|percent)"],
+    "The contract ends on 31 March": ["31", "march"],
+    "Internet takes eight weeks to install": ["internet", "eight|8|weeks"]
+  },
+  "forbidden": [],
+  "actions": [
+    { "name": "Get three offers from moving companies", "words": ["offer|moving compan"], "assignee": "Priya", "due": "2026-12-31" },
+    { "name": "Order the internet connection", "words": ["internet"], "assignee": "Tom", "due": "2026-12-14" }
+  ],
+  "optionalActions": ["customer|address", "permission|name on the building"],
+  "decisions": [
+    { "name": "Choose the harbour building", "words": ["harbou?r"], "type": "CONFIRMED" },
+    { "name": "Do not buy new desks", "words": ["desk"], "type": "REJECTED|CONFIRMED" }
+  ],
+  "optionalDecisions": ["customer|address", "permission|name"],
+  "questions": [
+    { "ask": "Which building did we choose?", "words": ["harbou?r"] },
+    { "ask": "When does the old contract end?", "words": ["31", "march"] },
+    { "ask": "Who orders the internet connection?", "words": ["tom"] },
+    { "ask": "What is the monthly rent in euros?", "none": true }
+  ]
+}

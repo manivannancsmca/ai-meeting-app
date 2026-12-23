@@ -1,0 +1,33 @@
+{
+  "type": "object",
+  "properties": {
+    "found": {
+      "type": "boolean"
+    },
+    "statements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          }
+        },
+        "required": [
+          "text",
+          "lines"
+        ]
+      }
+    }
+  },
+  "required": [
+    "found",
+    "statements"
+  ]
+}

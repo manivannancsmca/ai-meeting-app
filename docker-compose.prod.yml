@@ -1,0 +1,40 @@
+# Additions for a server. See docs/deployment/README.md
+# Set COMPOSE_FILE and COMPOSE_PROFILES in .env as described there. Then every command, such as
+# "docker compose up -d", uses these additions. Without them it would replace containers with the local setup.
+services:
+  https:
+    image: caddy:2-alpine
+    environment:
+      DOMAIN: ${DOMAIN:?is missing. It is the address of the site, such as meetings.example.com}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data # certificates
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    depends_on: [frontend]
+
+  # Only the HTTPS proxy can be reached from outside.
+  frontend:
+    ports: !reset []
+    restart: unless-stopped
+
+  backend:
+    environment:
+      COOKIE_SECURE: "true"
+      API_DOCS_ENABLED: "false"
+    ports: !reset []
+    restart: unless-stopped
+
+  speech:
+    ports: !reset []
+    restart: unless-stopped
+
+  postgres:
+    ports: !reset []
+    restart: unless-stopped
+
+volumes:
+  caddy-data:

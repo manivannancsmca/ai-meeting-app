@@ -1,0 +1,28 @@
+{
+  "title": "Payment module",
+  "date": "2026-12-14",
+  "people": ["Ana", "Ravi", "Lena"],
+  "facts": {
+    "The migration scripts are ready": ["migration"],
+    "Stripe is chosen": ["stripe"],
+    "Stripe costs 1.4 percent": ["1[.,]4"],
+    "The release moves to 11 January": ["11", "january"],
+    "The review found weak passwords and a missing log out": ["password|log ?-?out|security (review|issue|problem)|two problems"]
+  },
+  "forbidden": [],
+  "actions": [
+    { "name": "Run the database migration", "words": ["migration"], "assignee": "Lena", "due": "2027-01-20" },
+    { "name": "Fix the two security problems", "words": ["fix|password|log ?-?out|problem"], "assignee": "Ravi", "due": null }
+  ],
+  "optionalActions": ["password|log ?-?out"],
+  "decisions": [
+    { "name": "Use Stripe", "words": ["stripe"], "type": "CONFIRMED" },
+    { "name": "Move the release to 11 January", "words": ["release|portal", "11|move|postpone|delay|january"], "type": "CONFIRMED|PROPOSED" }
+  ],
+  "questions": [
+    { "ask": "Who was assigned the database migration task, and by when?", "words": ["lena", "20"] },
+    { "ask": "Which payment provider do we use and why?", "words": ["stripe", "cheap|1[.,]4"] },
+    { "ask": "When is the portal released?", "words": ["11", "january"] },
+    { "ask": "What did we decide about the marketing campaign?", "none": true }
+  ]
+}

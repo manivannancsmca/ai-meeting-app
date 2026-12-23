@@ -1,0 +1,31 @@
+{
+  "title": "Release planning",
+  "date": "2026-12-14",
+  "people": ["Ana", "Ravi", "Lena", "Maria"],
+  "facts": {
+    "The login problem is fixed": ["login", "fix|solved|resolved"],
+    "The portal is released on 18 December": ["release", "18|friday"],
+    "The payment page needs a security review": ["security review|review.*payment|payment.*review"],
+    "The monitoring tool is not bought": ["900|tool", "not|too (much|expensive)|reject|stay|declin|decided against"],
+    "The test server is almost full": ["test server", "full|space|storage"]
+  },
+  "forbidden": ["million"],
+  "actions": [
+    { "name": "Ask Maria about the security review", "words": ["maria|review"], "assignee": "Ravi", "due": null },
+    { "name": "Build a Grafana dashboard for payment errors", "words": ["dashboard"], "assignee": "Lena", "due": null },
+    { "name": "Send the draft of the release notes", "words": ["release notes|draft"], "assignee": "Lena", "due": "2026-12-15" },
+    { "name": "Clean up the test server", "words": ["test server|clean"], "assignee": null, "due": null }
+  ],
+  "optionalActions": ["inform.*customer|customer.*inform", "review", "release"],
+  "decisions": [
+    { "name": "Release on Friday if the review is done", "words": ["release", "friday|18|review|portal"], "type": "CONFIRMED" },
+    { "name": "Do not buy the monitoring tool", "words": ["tool|grafana|900"], "type": "REJECTED|CONFIRMED" },
+    { "name": "Move the database to the cloud", "words": ["cloud|database"], "type": "OPEN|PROPOSED" }
+  ],
+  "questions": [
+    { "ask": "Who asks Maria about the security review?", "words": ["ravi"] },
+    { "ask": "How much does the monitoring tool cost?", "words": ["900"] },
+    { "ask": "Why did we not buy the monitoring tool?", "words": ["too much|expensive|900"] },
+    { "ask": "What was said about hiring new developers?", "none": true }
+  ]
+}

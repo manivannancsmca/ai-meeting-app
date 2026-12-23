@@ -1,0 +1,161 @@
+[00:00] Nadia: Good morning everybody. This is the planning meeting for the field service app. We have many topics, so let us start directly.
+[00:13] Grace: Paula joins in a minute, she is still on the phone with a customer.
+[00:20] Nadia: Fine. First some numbers. In November we had 412 active technicians. That is 38 more than in October.
+[00:33] Grace: Most of the new ones are from the heating company in Graz. They started with one team and now they use it in all teams.
+[00:46] Nadia: Good. The rating in the store is 4.2. It was 4.4 in the summer.
+[00:55] Viktor: That is because of the photos. People take a photo of a machine and it appears twice in the report. There were eleven complaints about it.
+[01:09] Nadia: Do we know the reason?
+[01:12] Viktor: I think so. When the connection is lost during the upload, the phone sends the photo again, and the server does not notice that it already has it.
+[01:26] Ken: I could reproduce it. Switch on flight mode during the upload, and you have it twice.
+[01:36] Nadia: How much work is it to repair?
+[01:39] Viktor: One day, maybe a day and a half. I will fix the duplicated photos this week.
+[01:49] Nadia: Very good. Hello Paula.
+[01:52] Paula: Hello, sorry for being late. That was the elevator company, they had a question about invoices.
+[02:01] Nadia: No problem. Next topic, old phones. Viktor, you wrote a mail about Android 9.
+[02:10] Viktor: Yes. We still support Android 9, and it costs us a lot of time. The new camera library needs at least Android 10. For every change we have to write a second version for the old phones.
+[02:27] Ken: And I have to test everything twice. Last month that was three full days only for Android 9.
+[02:37] Grace: How many people still use such a phone?
+[02:41] Viktor: 17 of the 412 technicians. Most of them work for two companies.
+[02:49] Grace: That is not much, but one of these companies is Norda, and they are an important customer.
+[02:58] Paula: I know Norda well. They planned to buy new phones anyway. I think they will not be angry if we tell them early enough.
+[03:09] Nadia: What would be early enough?
+[03:12] Paula: Three months, I would say.
+[03:16] Nadia: Then my proposal is that we stop supporting Android 9 at the end of March. Is anybody against that?
+[03:25] Ken: No, I would be very happy.
+[03:28] Viktor: Agreed.
+[03:30] Grace: Agreed, if we really inform them now.
+[03:34] Nadia: Then it is decided, support for Android 9 ends on the 31st of March. Viktor, can you send Paula a list of the affected companies and phones?
+[03:47] Viktor: Yes. Paula, you get the list by the 18th of December.
+[03:54] Paula: Thank you. I will call both companies as soon as I have it.
+[04:01] Nadia: Good. Now the biggest topic, working without a connection. Many technicians work in cellars, and there the app does not work at all.
+[04:13] Grace: It is the most frequent wish. I counted 64 requests this year.
+[04:20] Viktor: I looked at it for two days. The reading part is easy. You can keep the orders of the day on the phone. But writing is difficult. If two people change the same order and both have no connection, which change is the right one?
+[04:39] Ken: And what happens with signatures? The customer signs on the phone, and later the order was changed by the office.
+[04:49] Viktor: Exactly. That is a legal question too.
+[04:53] Nadia: How long would it take to do it properly?
+[04:57] Viktor: I guess ten weeks for two developers. Maybe more.
+[05:03] Grace: Ten weeks? Then nothing else happens until spring.
+[05:08] Nadia: Yes, that is the problem. We promised the new calendar for February.
+[05:14] Paula: The calendar is important for the heating company. They only signed because we promised it.
+[05:22] Nadia: So the calendar first. I would move the offline mode to the second quarter. Then we can do it properly.
+[05:31] Grace: That hurts, but I understand it. Okay.
+[05:35] Viktor: Yes, that makes sense. Second quarter is realistic.
+[05:40] Ken: Fine for me.
+[05:42] Nadia: Good, so the offline mode is planned for the second quarter and the calendar comes first.
+[05:50] Paula: What do I tell customers who ask for it?
+[05:54] Nadia: Tell them the truth, that it comes in the second quarter. But do not promise a date.
+[06:02] Paula: Okay.
+[06:04] Viktor: One thing about the calendar. It uses much more battery than the old list, because it asks the server every minute.
+[06:14] Nadia: How much more?
+[06:16] Viktor: I do not know exactly. On my phone it was about ten percent more for one day.
+[06:23] Ken: I can measure it. I have five different phones here.
+[06:28] Nadia: That would be great. When?
+[06:31] Ken: I will test the battery use on all five phones by the 22nd of December.
+[06:38] Nadia: Perfect. Then we know it before the holidays.
+[06:43] Viktor: If it is bad, we can ask the server only every five minutes. It is one line of code.
+[06:51] Ken: But then a technician sees a changed appointment five minutes later. Is that okay?
+[06:58] Paula: For most of them yes. For emergencies they get a phone call anyway.
+[07:05] Nadia: Let us wait for the numbers of Ken.
+[07:09] Grace: Can we talk about the pilot group? I need some names for the calendar.
+[07:16] Nadia: Yes, please. What do you have in mind?
+[07:20] Grace: I would take three customers. One small, one medium and one big. The big one should be the heating company in Graz, because they wait for it.
+[07:33] Paula: For the small one I suggest Velten. They have six technicians and they always give good answers.
+[07:42] Grace: Good idea. And in the middle maybe the elevator company?
+[07:48] Paula: Better not. They are a bit angry at the moment because of the invoices. I would take Norda.
+[07:56] Viktor: But Norda has the old phones.
+[07:59] Paula: Only some of them. And if they get new phones, the calendar is a nice reason to talk to them.
+[08:08] Nadia: I like that. So the pilot group is the heating company, Velten and Norda. Everybody fine with it?
+[08:17] Grace: Yes.
+[08:18] Paula: Yes, good.
+[08:20] Nadia: Then that is our pilot group. Do we need a contract for a pilot?
+[08:26] Grace: A short agreement would be good. They use something that is not finished, so it should be clear that we are not responsible for lost appointments.
+[08:38] Nadia: Can you write that, Grace?
+[08:41] Grace: Yes, I will write the pilot agreement by the 8th of January.
+[08:47] Nadia: Thank you. When do we start with the pilot?
+[08:51] Viktor: I hope at the beginning of February. It depends on the battery problem.
+[08:58] Nadia: Okay, no date for now.
+[09:01] Ken: I have a question about testing. With the calendar and later the offline mode, I cannot test everything alone.
+[09:12] Nadia: I know. You asked for a second tester already in the summer.
+[09:18] Ken: Yes. In October we had two releases that I could only test for half a day. One of them had the problem with the photos.
+[09:29] Grace: So the photos are a testing problem as well.
+[09:33] Ken: Partly. I would have found it with more time.
+[09:38] Nadia: I think you are right, but I cannot decide that alone. The budget for next year is not approved. We will talk about it in the management meeting in January.
+[09:51] Ken: What do you need from me?
+[09:54] Nadia: An estimate. What does a second tester cost, and what do we get for it?
+[10:01] Ken: Okay, I will prepare the estimate for the second tester by the 11th of January.
+[10:09] Nadia: Good. Then I can take it to the management meeting.
+[10:14] Viktor: Could a student help in the meantime?
+[10:18] Ken: Maybe, but I have to teach the student first. That costs time too.
+[10:24] Nadia: Let us wait for January.
+[10:28] Nadia: Next is maps. Viktor, you had an idea.
+[10:33] Viktor: Yes. We pay 1,300 euros per month for the map provider, and the price goes up with every user. We could run our own map server. The data is free.
+[10:47] Grace: Is that difficult?
+[10:49] Viktor: The start is not difficult. But the server needs updates, and the search for addresses is not as good.
+[10:59] Paula: The address search is really important. If the technician drives to the wrong house, I get the phone call.
+[11:08] Ken: And who takes care of the server at night?
+[11:12] Viktor: Good point. Nobody at the moment.
+[11:16] Nadia: Then I do not want that. 1,300 euros is less than the work we would have. We stay with the current map provider.
+[11:26] Viktor: Okay, that is fair. It was only an idea.
+[11:30] Nadia: It was good to ask. Maybe we get a better price if we sign for two years. But that is not urgent.
+[11:39] Grace: Shall we have a short break?
+[11:42] Nadia: Five minutes, please. Then we talk about support and prices.
+[16:50] Nadia: Is everybody back? Good. Paula, support.
+[16:56] Paula: Yes. At the moment we answer the phone from nine to five. But technicians start at seven. In the morning there are already messages from people who could not start their work.
+[17:11] Nadia: How many?
+[17:13] Paula: About four each morning. And in the evening two or three.
+[17:19] Grace: The big customers ask for longer hours in every meeting.
+[17:25] Paula: I talked with my team. We are four people. If two start early and two start late, we can answer from seven in the morning to seven in the evening. Without new people.
+[17:39] Nadia: And your team is okay with that?
+[17:42] Paula: Yes. Two of them even like to start early, because of the children.
+[17:49] Nadia: Then I am for it. From when?
+[17:53] Paula: From the first of February. We need some weeks to change the plans.
+[17:59] Nadia: Any objections?
+[18:01] Grace: No, that is great.
+[18:03] Ken: No.
+[18:04] Nadia: Then we do it. From the first of February, support is available from seven to seven.
+[18:12] Paula: Somebody should tell the customers.
+[18:15] Grace: I will put the new support hours into the newsletter. It goes out on the 20th of January.
+[18:23] Paula: Perfect.
+[18:25] Nadia: Now the price. We take 39 euros per technician and month. Our competitor takes 45 since October.
+[18:35] Grace: I would like to go to 42. The costs for maps and servers went up by nine percent.
+[18:43] Paula: Please not now. We have the photo problem, the rating is down, and we stop supporting old phones. If we also raise the price, some will leave.
+[18:55] Grace: Hm. That is true.
+[18:58] Viktor: I agree with Paula. First we should deliver the calendar.
+[19:04] Nadia: Yes. The price stays at 39 euros for the next half year. In summer we look at it again. Okay, Grace?
+[19:14] Grace: Okay, agreed.
+[19:17] Nadia: Good. Next, training. New customers always ask how to start, and our manual is from 2023.
+[19:27] Paula: The manual has 80 pages, and nobody reads it. We get the same ten questions from every new customer.
+[19:36] Ken: The screenshots are all wrong too.
+[19:39] Paula: I would stop with the manual and make short videos. Two minutes for each topic. Ten videos are enough.
+[19:49] Grace: Videos are good for sales as well. I could show them to new customers.
+[19:56] Nadia: Is that a lot of work?
+[19:59] Paula: Half a day for each video. Not more, if we keep it simple.
+[20:05] Nadia: Then let us do it. Videos instead of the manual. Does everybody agree?
+[20:12] Grace: Yes.
+[20:13] Viktor: Agreed.
+[20:15] Paula: I will record the first video by the 15th of January. It will be about creating an order.
+[20:23] Nadia: Great, then we can see if we like the style.
+[20:28] Grace: In which languages?
+[20:31] Paula: Good question. German for sure. English, I do not know. Who would speak it?
+[20:38] Nadia: Let us first see one video. We can add the language later.
+[20:44] Viktor: Before I forget it, the signing certificate for the app ends on the 3rd of February. If nobody renews it, we cannot publish updates.
+[20:56] Nadia: Oh. Who did it last time?
+[21:00] Viktor: That was Marco, and he is not here any more. I do not have the password for the account.
+[21:08] Nadia: That is a real risk. Without updates we cannot start the pilot either.
+[21:14] Grace: Maybe the password is in the old office safe.
+[21:19] Nadia: Somebody has to find the password and renew the certificate before the 3rd of February. Let us clarify after the meeting who does it.
+[21:30] Viktor: Okay.
+[21:32] Nadia: Anything else?
+[21:35] Ken: The synchronisation. In November three percent of all synchronisations failed. In summer it was one percent.
+[21:46] Viktor: That is mostly the network of one provider. I saw it in the logs.
+[21:53] Nadia: Is it something we can change?
+[21:57] Viktor: Not really. We could try again more often, but this needs more battery.
+[22:04] Nadia: Then keep an eye on it, please.
+[22:08] Viktor: Will do.
+[22:10] Grace: The Christmas party is on Thursday, by the way. The restaurant has a table for us at six.
+[22:18] Nadia: Right, thanks. I am looking forward to it.
+[22:23] Paula: Me too. Is it the same place as last year?
+[22:27] Grace: No, the Italian one next to the station.
+[22:32] Nadia: Good. Then thank you all. That was a long one, but we decided a lot. Have a nice day.
+[22:40] Ken: Bye.
+[22:41] Paula: Bye bye.

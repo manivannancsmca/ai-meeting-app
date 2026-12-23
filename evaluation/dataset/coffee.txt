@@ -1,0 +1,12 @@
+[00:00] Mia: Hi Jon. Can you hear me?
+[00:04] Jon: Yes, now it works. How was your holiday?
+[00:09] Mia: Very good, thanks. We were in the mountains for a week. It snowed every day.
+[00:18] Jon: Nice. I only stayed at home and read two books.
+[00:25] Mia: That also sounds good. How is the new customer in Lisbon?
+[00:32] Jon: They are happy. They have 40 users now and called us only twice.
+[00:41] Mia: Great to hear. The team was a bit nervous about the start.
+[00:49] Jon: It went better than expected. The first day was slow, but only because of their network.
+[01:00] Mia: Maybe one day we should have a small party for that.
+[01:06] Jon: Ha, yes, one day.
+[01:09] Mia: Okay, I have another call now. Good to talk to you.
+[01:14] Jon: You too. See you at lunch.

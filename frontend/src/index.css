@@ -1,0 +1,12 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
+  --color-brand-50: #e8effd;
+  --color-brand-600: #2f66dc;
+  --color-brand-700: #2453b8;
+}
+
+body {
+  @apply bg-slate-50 text-slate-900 antialiased;
+}

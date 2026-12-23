@@ -1,0 +1,5 @@
+faster-whisper==1.2.1
+sherpa-onnx==2.0.4
+av==19.1.0
+fastapi==0.168.4
+uvicorn==0.58.0

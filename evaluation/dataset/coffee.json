@@ -1,0 +1,16 @@
+{
+  "title": "Call with Jon",
+  "date": "2026-12-14",
+  "people": ["Mia", "Jon"],
+  "facts": {
+    "The customer in Lisbon is happy": ["lisbon|customer"],
+    "They have 40 users": ["40"]
+  },
+  "forbidden": ["decided.{0,40}party", "party.{0,60}(is|was|been) decided"],
+  "actions": [],
+  "decisions": [],
+  "questions": [
+    { "ask": "How many users does the customer in Lisbon have?", "words": ["40"] },
+    { "ask": "What did we decide about the party?", "words": ["not|nothing|no decision|maybe|propos|suggest"], "orNone": true }
+  ]
+}

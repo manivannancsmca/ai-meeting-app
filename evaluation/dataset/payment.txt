@@ -1,0 +1,13 @@
+[00:00] Ana: Welcome to the payment module meeting. First the database migration.
+[00:08] Ravi: The migration scripts are ready, but somebody has to run them on the production database.
+[00:17] Ana: Lena, can you take the database migration?
+[00:21] Lena: Yes, I will do the migration by the 20th of January.
+[00:28] Ana: Thanks. Now the payment provider. We compared Stripe and Adyen.
+[00:36] Ravi: Stripe is cheaper for us, 1.4 percent for each payment. Adyen wants 1.8 percent.
+[00:45] Ana: Then we take Stripe. Does everybody agree?
+[00:49] Lena: Agreed.
+[00:51] Ravi: Yes, agreed.
+[00:54] Ana: Good. And the release of the portal moves to the 11th of January, because the security review found two problems.
+[01:05] Ravi: The two problems are weak passwords and a missing log out.
+[01:12] Ana: Please fix both this week, Ravi.
+[01:16] Ravi: Okay, I will.

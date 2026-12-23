@@ -1,0 +1,48 @@
+{
+  "type": "object",
+  "properties": {
+    "actionItems": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "properties": {
+          "line": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "assignee": {
+            "type": "string"
+          },
+          "due": {
+            "type": "string"
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "LOW",
+              "MEDIUM",
+              "HIGH"
+            ]
+          }
+        },
+        "required": [
+          "line",
+          "title",
+          "description",
+          "assignee",
+          "due",
+          "priority"
+        ]
+      }
+    }
+  },
+  "required": [
+    "actionItems"
+  ]
+}

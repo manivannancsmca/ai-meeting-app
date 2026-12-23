@@ -1,0 +1,51 @@
+{
+  "title": "Planning of the field service app",
+  "date": "2026-12-14",
+  "people": ["Nadia", "Viktor", "Grace", "Ken", "Paula"],
+  "facts": {
+    "412 active technicians": ["412"],
+    "Photos appear twice": ["photo", "twice|duplicat|double"],
+    "Support for Android 9 ends": ["android 9"],
+    "The offline mode moves to the second quarter": ["offline", "second quarter|q2|postpone|delay|later"],
+    "The calendar comes first": ["calendar"],
+    "Support from seven to seven": ["support", "seven|7"],
+    "The price stays at 39 euros": ["39|price"],
+    "Videos replace the manual": ["video"],
+    "The signing certificate ends on 3 February": ["certificate"],
+    "Three percent of synchronisations failed": ["synchroni[sz]ation|sync"]
+  },
+  "forbidden": ["price.{0,30}(rais|increas).{0,20}42"],
+  "actions": [
+    { "name": "Fix the duplicated photos", "words": ["photo"], "assignee": "Viktor", "due": null },
+    { "name": "Send the list of affected companies and phones", "words": ["list"], "assignee": "Viktor", "due": "2026-12-18" },
+    { "name": "Call both companies about Android 9", "words": ["call|contact|inform|tell", "compan|customer|norda"], "assignee": "Paula", "due": null },
+    { "name": "Test the battery use", "words": ["battery"], "assignee": "Ken", "due": "2026-12-22" },
+    { "name": "Write the pilot agreement", "words": ["agreement|contract"], "assignee": "Grace", "due": "2027-01-08" },
+    { "name": "Prepare the estimate for a second tester", "words": ["estimate|second tester"], "assignee": "Ken", "due": "2027-01-11" },
+    { "name": "Announce the support hours in the newsletter", "words": ["newsletter|support hours"], "assignee": "Grace", "due": "2027-01-20" },
+    { "name": "Record the first video", "words": ["video"], "assignee": "Paula", "due": "2027-01-15" },
+    { "name": "Renew the signing certificate", "words": ["certificate|password"], "assignee": null, "due": "2027-02-03|null" }
+  ],
+  "optionalActions": ["synchroni|keep an eye|monitor", "second tester|management", "calendar", "offline"],
+  "decisions": [
+    { "name": "End support for Android 9", "words": ["android"], "type": "CONFIRMED" },
+    { "name": "Move the offline mode to the second quarter", "words": ["offline|calendar"], "type": "CONFIRMED" },
+    { "name": "Choose the pilot group", "words": ["pilot"], "type": "CONFIRMED" },
+    { "name": "Second tester", "words": ["tester"], "type": "OPEN|PROPOSED" },
+    { "name": "Keep the map provider", "words": ["map"], "type": "REJECTED|CONFIRMED" },
+    { "name": "Support from seven to seven", "words": ["support", "hour|seven|7|time"], "type": "CONFIRMED" },
+    { "name": "Keep the price of 39 euros", "words": ["price|39"], "type": "CONFIRMED|REJECTED" },
+    { "name": "Videos instead of the manual", "words": ["video|manual"], "type": "CONFIRMED" }
+  ],
+  "optionalDecisions": ["calendar", "language", "certificate", "student", "five minutes|battery"],
+  "questions": [
+    { "ask": "When does support for Android 9 end?", "words": ["31|end of march", "march"] },
+    { "ask": "Which customers are in the pilot group?", "words": ["velten", "norda", "heating|graz"] },
+    { "ask": "Why do we not run our own map server?", "words": ["work|night|address|updates|nobody|less"] },
+    { "ask": "Who writes the pilot agreement, and by when?", "words": ["grace", "8"] },
+    { "ask": "What does the app cost per technician?", "words": ["39"] },
+    { "ask": "Who renews the signing certificate?", "words": ["somebody|clarif|nobody|not (yet )?(decided|clear|known|assigned)|after the meeting"], "orNone": true },
+    { "ask": "How much did we spend on advertising?", "none": true },
+    { "ask": "When does the iPhone version start?", "none": true }
+  ]
+}

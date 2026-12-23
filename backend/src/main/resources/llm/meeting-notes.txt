@@ -1,0 +1,8 @@
+Task: list what matters in this transcript.
+topics: subjects that were discussed, a few words each.
+points: important facts and statements. Write complete sentences here and in the lists below.
+questions: questions that nobody answered.
+risks: risks and blockers that somebody mentioned.
+nextSteps: plans of the whole group. Tasks of one person do not belong here.
+line: number of the line that proves the entry.
+Leave a list empty if there is nothing. Do not repeat entries.

@@ -1,0 +1,57 @@
+{
+  "type": "object",
+  "properties": {
+    "decisions": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "properties": {
+          "line": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "CONFIRMED",
+              "PROPOSED",
+              "OPEN",
+              "REJECTED"
+            ]
+          },
+          "owner": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "PRODUCT",
+              "TECHNICAL",
+              "BUDGET",
+              "PLANNING",
+              "PEOPLE",
+              "OTHER"
+            ]
+          }
+        },
+        "required": [
+          "line",
+          "title",
+          "description",
+          "type",
+          "owner",
+          "category"
+        ]
+      }
+    }
+  },
+  "required": [
+    "decisions"
+  ]
+}

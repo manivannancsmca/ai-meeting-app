@@ -1,0 +1,12 @@
+.env
+target/
+node_modules/
+dist/
+data/
+*.log
+.idea/
+.DS_Store
+__pycache__/
+.pytest_cache/
+evaluation/results/
+backups/

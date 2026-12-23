@@ -1,0 +1,196 @@
+# docker compose up -d                          starts the database and speech service (for local development)
+# docker compose --profile app up -d --build    starts the complete application
+# docker compose --profile app --profile monitoring up -d --build    also starts dashboards, logs and traces
+name: ai-meeting
+
+services:
+  postgres:
+    image: pgvector/pgvector:1.0.0-pg18
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "127.0.0.1:${DB_PORT}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  speech:
+    build: ./speech
+    environment:
+      WHISPER_MODEL: ${WHISPER_MODEL:-small}
+      WHISPER_LANGUAGE: ${WHISPER_LANGUAGE:-}
+      WHISPER_THREADS: ${WHISPER_THREADS:-6}
+      SPEAKER_SEPARATION: ${SPEAKER_SEPARATION:-true}
+    volumes:
+      - speech-models:/models
+    ports:
+      - "127.0.0.1:${SPEECH_PORT:-8095}:8095"
+    mem_limit: 5g
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: on-failure
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://127.0.0.1:8095/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 15m # the first start downloads the model
+
+  backend:
+    profiles: [app]
+    build: ./backend
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      BACKEND_PORT: 8090
+      MANAGEMENT_PORT: 8091 # health and metrics, only for the other containers
+      JWT_SECRET: ${JWT_SECRET}
+      COOKIE_SECURE: ${COOKIE_SECURE}
+      REGISTRATION_ENABLED: ${REGISTRATION_ENABLED:-true}
+      API_DOCS_ENABLED: ${API_DOCS_ENABLED:-false}
+      STORAGE_DIR: /data
+      SPEECH_URL: http://speech:8095
+      # Ollama runs outside of this project, on the same computer. With the profile ollama: http://ollama:11434
+      OLLAMA_URL: ${OLLAMA_URL_FOR_DOCKER:-http://host.docker.internal:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.1:8b}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-bge-m3}
+      DAILY_TOKENS_PER_USER: ${DAILY_TOKENS_PER_USER:-500000}
+      NOTES_PART_BYTES: ${NOTES_PART_BYTES:-6000}
+      # Gemini is off unless GEMINI_ENABLED is true. It receives meeting content outside of this computer.
+      GEMINI_ENABLED: ${GEMINI_ENABLED:-false}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-}
+      GEMINI_INPUT_PRICE: ${GEMINI_INPUT_PRICE:-0}
+      GEMINI_OUTPUT_PRICE: ${GEMINI_OUTPUT_PRICE:-0}
+      # Used by the monitoring containers. When these are off, nothing is stored and nothing breaks.
+      TRACE_SAMPLING: ${TRACE_SAMPLING:-1.0}
+      OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: http://jaeger:4318/v1/traces
+      OTEL_EXPORTER_OTLP_LOGS_ENDPOINT: http://loki:3100/otlp/v1/logs
+    extra_hosts:
+      - "host.docker.internal:host-gateway" # needed on Linux; Docker Desktop has it built in
+    volumes:
+      # Same folder as in development, so both ways of running see the same files.
+      - ./data/files:/data
+    ports:
+      - "127.0.0.1:${BACKEND_PORT}:8090"
+    mem_limit: 2g # Java uses at most 75% of it for its data
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    profiles: [app]
+    build: ./frontend
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT}:8080"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      - backend
+
+  # Only needed where no Ollama is installed. See docs/deployment/README.md
+  ollama:
+    profiles: [ollama]
+    image: ollama/ollama:0.40.25
+    environment:
+      OLLAMA_KEEP_ALIVE: 5m
+    volumes:
+      - ollama-models:/root/.ollama
+    mem_limit: ${OLLAMA_MEMORY:-9g} # enough for both models, and the other containers keep the rest
+    restart: unless-stopped
+
+  # Runs once when it is called. See docs/deployment/backup.md
+  backup:
+    profiles: [tools]
+    image: pgvector/pgvector:1.0.0-pg18
+    entrypoint: ["sh", "/backup.sh"]
+    environment:
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
+    volumes:
+      - ./scripts/backup.sh:/backup.sh:ro
+      - ./backups:/backups
+      - ./data/files:/files
+
+  # Monitoring, see docs/observability/README.md
+
+  prometheus:
+    profiles: [monitoring]
+    image: prom/prometheus:v3.17.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=15d
+      - --storage.tsdb.retention.size=2GB
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "127.0.0.1:${PROMETHEUS_PORT:-9091}:9090"
+    mem_limit: 512m
+    restart: unless-stopped
+
+  loki:
+    profiles: [monitoring]
+    image: grafana/loki:3.6.24
+    command: -config.file=/etc/loki/loki.yml
+    volumes:
+      - ./monitoring/loki.yml:/etc/loki/loki.yml:ro
+      - loki-data:/loki
+    mem_limit: 512m
+    restart: unless-stopped
+
+  jaeger:
+    profiles: [monitoring]
+    image: jaegertracing/jaeger:2.23.0
+    # Keeps the newest traces in memory. They are gone after a restart.
+    command: --set=extensions.jaeger_storage.backends.some_storage.memory.max_traces=5000
+    ports:
+      - "127.0.0.1:${JAEGER_PORT:-16687}:16686"
+    mem_limit: 512m
+    restart: unless-stopped
+
+  grafana:
+    profiles: [monitoring]
+    image: grafana/grafana:13.3.3
+    environment:
+      # Only read when Grafana starts for the first time.
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?is missing. Run scripts/setup.ps1}
+      JAEGER_PORT: ${JAEGER_PORT:-16687} # for links from log lines to traces
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/provisioning/dashboards/overview.json
+    volumes:
+      - ./monitoring/grafana/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./monitoring/grafana/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "127.0.0.1:${GRAFANA_PORT:-3001}:3000"
+    mem_limit: 768m
+    restart: unless-stopped
+    depends_on: [prometheus, loki, jaeger]
+
+volumes:
+  postgres-data:
+  speech-models:
+  ollama-models:
+  prometheus-data:
+  loki-data:
+  grafana-data:
