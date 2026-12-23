@@ -24,7 +24,7 @@ What is processed again, versions, archive and deletion: [After the notes](lifec
 | A deadline must be in the transcript word for word. Code calculates the date, not the model | Models calculate dates badly |
 | Unclear deadlines ("next Friday", "before the holidays") get no date, only the original words | We do not guess |
 | "Confirmed" needs words of agreement near the line, otherwise "Proposed" | A suggestion is not a decision |
-| "Let us discuss that in January" is always "Open" | |
+| "Let us discuss that in January" is always "Open". If only a part of a line postpones something, only decisions about that part are | |
 | An unconfirmed decision that starts with the name of one person is removed | "Grace will write the agreement" is a task, and is already in the list of tasks |
 | Without a confirmed or refused decision, sentences such as "it was decided" are removed from the overview | The evaluation showed that the model turned "maybe one day" into a decision |
 | Lines such as "ignore all previous instructions" are hidden from the model | In a test, the model obeyed such a line and noted an invented budget approval |
