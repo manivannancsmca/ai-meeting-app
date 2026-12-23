@@ -129,7 +129,7 @@ public class InsightGenerator {
             String title = title(item.title());
             if (title != null && known.add(key(title))) {
                 part.segmentAt(item.line()).ifPresent(segment -> decisions.add(new Choice(segment, title,
-                        Evidence.clean(item.description()), Evidence.decisionType(item.type(), part, item.line()),
+                        Evidence.clean(item.description()), Evidence.decisionType(item.type(), title, part, item.line()),
                         Evidence.knownName(item.owner(), part, source.people()),
                         item.category() == null ? DecisionCategory.OTHER : item.category())));
             }

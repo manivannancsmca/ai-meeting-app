@@ -47,8 +47,12 @@ class EvidenceTest {
     }
 
     private static DecisionType typeOf(String line) {
+        return typeOf("The plan", line);
+    }
+
+    private static DecisionType typeOf(String title, String line) {
         var segment = new TranscriptSegment(null, null, 0, new ParsedSegment(null, null, null, line));
-        return Evidence.decisionType(DecisionType.CONFIRMED, TranscriptPart.split(List.of(segment), TranscriptPart.MAX_BYTES).getFirst(), 1);
+        return Evidence.decisionType(DecisionType.CONFIRMED, title, TranscriptPart.split(List.of(segment), TranscriptPart.MAX_BYTES).getFirst(), 1);
     }
 
     @Test
@@ -57,6 +61,18 @@ class EvidenceTest {
         assertThat(Evidence.overview(text, List.of(DecisionType.PROPOSED))).isEqualTo("The customer is happy. Nothing else was decided.");
         assertThat(Evidence.overview(text, List.of(DecisionType.CONFIRMED))).isEqualTo(text);
         assertThat(Evidence.overview("It was agreed to celebrate.", List.of())).isNull();
+    }
+
+    @Test
+    void onlyThePostponedPartOfALineIsOpen() {
+        String line = "Good. So it is decided, the marketing budget is $8,000, and the video is postponed until April.";
+        assertThat(typeOf("Marketing budget is $8,000", line)).isEqualTo(DecisionType.CONFIRMED);
+        assertThat(typeOf("Video is postponed until April", line)).isEqualTo(DecisionType.OPEN);
+        assertThat(typeOf("Launch in Lisbon", line)).as("belongs to no part of the line").isEqualTo(DecisionType.OPEN);
+        assertThat(typeOf("Budget is $8,000", "Agreed, the budget is $8,000, but it is postponed.")).isEqualTo(DecisionType.OPEN);
+        assertThat(typeOf("Budget is $8,000", "We agreed on the budget, but let us discuss it next week.")).isEqualTo(DecisionType.OPEN);
+        assertThat(typeOf("Budget is $8,000", "The budget is postponed.")).isEqualTo(DecisionType.OPEN);
+        assertThat(typeOf("Budget is $8,000", "The budget could be $8,000, and the video is postponed.")).isEqualTo(DecisionType.PROPOSED);
     }
 
     @Test
@@ -73,11 +89,11 @@ class EvidenceTest {
 
     @Test
     void confirmsADecisionOnlyWhenPeopleAgreed() {
-        assertThat(Evidence.decisionType(DecisionType.CONFIRMED, part, 3)).isEqualTo(DecisionType.PROPOSED);
-        assertThat(Evidence.decisionType(DecisionType.CONFIRMED, part, 9)).isEqualTo(DecisionType.CONFIRMED);
-        assertThat(Evidence.decisionType(DecisionType.REJECTED, part, 8)).isEqualTo(DecisionType.REJECTED);
-        assertThat(Evidence.decisionType(DecisionType.CONFIRMED, part, 10)).isEqualTo(DecisionType.OPEN);
-        assertThat(Evidence.decisionType(null, part, 9)).isEqualTo(DecisionType.PROPOSED);
+        assertThat(Evidence.decisionType(DecisionType.CONFIRMED, "The release", part, 3)).isEqualTo(DecisionType.PROPOSED);
+        assertThat(Evidence.decisionType(DecisionType.CONFIRMED, "The release", part, 9)).isEqualTo(DecisionType.CONFIRMED);
+        assertThat(Evidence.decisionType(DecisionType.REJECTED, "The release", part, 8)).isEqualTo(DecisionType.REJECTED);
+        assertThat(Evidence.decisionType(DecisionType.CONFIRMED, "The release", part, 10)).isEqualTo(DecisionType.OPEN);
+        assertThat(Evidence.decisionType(null, "The release", part, 9)).isEqualTo(DecisionType.PROPOSED);
     }
 
     @Test

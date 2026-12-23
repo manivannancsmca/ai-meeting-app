@@ -3,6 +3,8 @@ package com.nibe.meeting.insight;
 import com.nibe.meeting.insight.MeetingNotes.Assignment;
 import com.nibe.meeting.insight.MeetingSource.Person;
 import com.nibe.meeting.transcript.TranscriptSegment;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -28,6 +30,13 @@ final class Evidence {
     private static final Pattern POSTPONES = Pattern.compile(
             "\\b(discuss|talk about|decide|think about|look at) (it|that|this|about it)\\b.{0,30}\\b(in|next|later|tomorrow|on|when)\\b"
                     + "|\\bpostponed?\\b", Pattern.CASE_INSENSITIVE);
+    /** Statements about different things in one line: "The budget is 8,000, and the video is postponed." */
+    private static final Pattern STATEMENT_END = Pattern.compile("(?<=[.!?;])\\s+|,\\s+|\\s+(?=(and|but)\\s)", Pattern.CASE_INSENSITIVE);
+    /** "It is postponed" is about whatever was said before. */
+    private static final Pattern POINTS_BACK = Pattern.compile("\\b(it|that|this|these|those|both|everything|all)\\b", Pattern.CASE_INSENSITIVE);
+    private static final Set<String> COMMON_WORDS = Set.of("the", "and", "but", "for", "are", "was", "were", "will", "has", "have", "had",
+            "not", "that", "this", "then", "with", "from", "until", "about", "our", "his", "her", "its", "their", "should", "would", "can",
+            "january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december");
     private static final Pattern CLAIMS_DECISION = Pattern.compile("\\b(decided|agreed|approved)\\b", Pattern.CASE_INSENSITIVE);
     private static final Pattern DENIES = Pattern.compile("\\b(not|no|nothing|never|without)\\b|n['’]t\\b", Pattern.CASE_INSENSITIVE);
     private static final Pattern SENTENCE_END = Pattern.compile("(?<=[.!?])\\s+");
@@ -83,15 +92,43 @@ final class Evidence {
     }
 
     /** A decision only counts as confirmed when words of agreement are close to it. */
-    static DecisionType decisionType(DecisionType claimed, TranscriptPart part, int line) {
+    static DecisionType decisionType(DecisionType claimed, String title, TranscriptPart part, int line) {
         if (claimed == null) {
             return DecisionType.PROPOSED;
         }
-        if (claimed != DecisionType.REJECTED && POSTPONES.matcher(part.textBetween(line, line)).find()) {
+        if (claimed != DecisionType.REJECTED && isPostponed(title, part.textBetween(line, line))) {
             return DecisionType.OPEN;
         }
         boolean agreed = AGREES.matcher(part.textBetween(line, line + LINES_UNTIL_AGREEMENT)).find();
         return claimed == DecisionType.CONFIRMED && !agreed ? DecisionType.PROPOSED : claimed;
+    }
+
+    /**
+     * If only a part of the line postpones something, it counts only for a decision about the same thing. When the title
+     * belongs to no part of the line, the careful answer is yes.
+     */
+    private static boolean isPostponed(String title, String line) {
+        if (!POSTPONES.matcher(line).find()) {
+            return false;
+        }
+        Set<String> subject = contentWords(title);
+        boolean settledElsewhere = false;
+        for (String statement : STATEMENT_END.split(line)) {
+            if (!Collections.disjoint(subject, contentWords(statement))) {
+                if (POSTPONES.matcher(statement).find()) {
+                    return true;
+                }
+                settledElsewhere = true;
+            }
+        }
+        // "The budget, let us discuss it next week" was cut in the middle, so "it" can be the budget.
+        return !settledElsewhere || STATEMENT_END.splitAsStream(line).noneMatch(s -> POSTPONES.matcher(s).find())
+                || STATEMENT_END.splitAsStream(line).anyMatch(s -> POSTPONES.matcher(s).find() && POINTS_BACK.matcher(s).find());
+    }
+
+    private static Set<String> contentWords(String text) {
+        return Arrays.stream(text.toLowerCase(Locale.ROOT).split("[^\\p{L}\\p{N}]+"))
+                .filter(word -> word.length() > 2 && !COMMON_WORDS.contains(word)).collect(Collectors.toSet());
     }
 
     /** The words that state a deadline, or null when they are not in the transcript near the cited line. */
